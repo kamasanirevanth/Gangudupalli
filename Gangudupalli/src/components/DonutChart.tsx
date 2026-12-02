@@ -20,7 +20,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({ slices, onSelectSlice })
   let cumulativePercent = 0;
 
   return (
-    <div className="relative flex flex-col items-center">
+    <div className="relative flex flex-col items-center" role="group" aria-label="Vendor expenditure chart">
       <svg viewBox="0 0 120 120" className="h-32 w-32 -rotate-90 drop-shadow-sm">
         {slices.map((slice) => {
           const percent = slice.value / total;
@@ -40,10 +40,21 @@ export const DonutChart: React.FC<DonutChartProps> = ({ slices, onSelectSlice })
               strokeWidth={isHovered ? 20 : 16}
               strokeDasharray={`${dashLength} ${circumference - dashLength}`}
               strokeDashoffset={dashOffset}
-              className="cursor-pointer transition-all duration-200"
+              className="cursor-pointer transition-all duration-200 focus:outline-none"
+              role="button"
+              tabIndex={0}
+              aria-label={`Filter vouchers for ${slice.label}: ₹${slice.value.toLocaleString('en-IN')}`}
               onMouseEnter={() => setHovered(slice.label)}
               onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered(slice.label)}
+              onBlur={() => setHovered(null)}
               onClick={() => onSelectSlice(slice.label)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onSelectSlice(slice.label);
+                }
+              }
             >
               <title>{`${slice.label}: ₹${slice.value.toLocaleString('en-IN')}`}</title>
             </circle>
