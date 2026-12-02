@@ -1,9 +1,11 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { HeritageNavbar } from './components/HeritageNavbar';
 import { TeluguPingLoader } from './components/TeluguPingLoader';
 import { AppProvider, useApp } from './context/AppContext';
+import { recordVisitorOncePerDay } from './services/gpData';
 const SarpanchRoll = lazy(() => import('./pages/SarpanchRoll'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
 
 const FundsDashboard = lazy(() =>
@@ -39,6 +41,7 @@ const NotFoundPage: React.FC = () => {
 
 const AppShell: React.FC = () => {
   const { language } = useApp();
+  useEffect(() => { void recordVisitorOncePerDay(); }, []);
   return (
     <div className="bg-muggu-pattern min-h-[100dvh] pb-safe-nav md:pb-8">
       <HeritageNavbar />
@@ -50,6 +53,7 @@ const AppShell: React.FC = () => {
             <Route path="/representatives" element={<Representatives />} />
             <Route path="/heritage" element={<VillageHeritage />} />
             <Route path="/sarpanches" element={<SarpanchRoll />} />
+            <Route path="/admin" element={<AdminDashboard />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

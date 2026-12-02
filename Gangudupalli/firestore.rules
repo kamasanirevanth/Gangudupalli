@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSiteAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'kamasanirevanth@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /sarpanchRecords/{recordId} {
+      allow read: if true;
+      allow create, update, delete: if isSiteAdmin();
+    }
+
+    match /siteNavigation/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isSiteAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow read, create: if isSiteAdmin();
+      allow update, delete: if false;
+    }
+
+    match /publicStats/visitors {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['totalVisits', 'lastVisit'])
+        && request.resource.data.totalVisits == 1
+        && request.resource.data.lastVisit == request.time;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalVisits', 'lastVisit'])
+        && request.resource.data.totalVisits == resource.data.totalVisits + 1
+        && request.resource.data.lastVisit == request.time;
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
