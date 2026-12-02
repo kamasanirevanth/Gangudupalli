@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  /* Telugu Village Heritage Palette */
+  --color-pasupu: #d97706;       /* Turmeric Gold */
+  --color-kumkuma: #b91c1c;      /* Vermilion / Kumkum */
+  --color-terracotta: #9a3412;   /* Clay / Matti */
+  --color-paddy: #15803d;        /* Pachani Polalu (Paddy Green) */
+  --color-limestone: #fdfbf7;    /* Suunnam / Warm Cream */
+  --color-banyan: #1c1917;       /* Deep Earthy Text */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+.dark {
+  --color-limestone: #131714;    /* Deep Banyan Night */
+  --color-banyan: #f5f0e6;
+}
+
+html {
+  font-family: 'Noto Sans Telugu', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-heritage {
+  font-family: 'Mallanna', 'Noto Sans Telugu', serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Muggu (Kolam) dot-grid heritage background */
+.bg-muggu-pattern {
+  background-image: radial-gradient(rgba(180, 83, 9, 0.11) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+/* Smooth hardware-accelerated micro-interaction */
+.heritage-card {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms ease;
+  will-change: transform;
+}
+
+.heritage-card:hover {
+  transform: translateY(-4px);
+}
+
+.heritage-card:active {
+  transform: scale(0.985);
+}
+
+/* Respect OS accessibility setting across Windows/macOS/iOS/Android */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Safe-area padding for mobile bottom navigation */
+.pb-safe-nav {
+  padding-bottom: calc(4.75rem + var(--safe-bottom));
+}
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Noto+Serif+Telugu:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-serif: 'Lora', 'Noto Serif Telugu', serif;
+  --breakpoint-md: 50rem;
+}
