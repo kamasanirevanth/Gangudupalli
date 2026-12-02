@@ -54,7 +54,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({ slices, onSelectSlice })
                   event.preventDefault();
                   onSelectSlice(slice.label);
                 }
-              }
+              }}
             >
               <title>{`${slice.label}: ₹${slice.value.toLocaleString('en-IN')}`}</title>
             </circle>
