@@ -127,6 +127,18 @@ export async function loadAdminData() {
 
 export async function saveSarpanchRecord(record: SarpanchRecord, actor: string) {
   const { db, dbSdk } = await loadFirebase();
+  const recordsCollection = dbSdk.collection(db, 'sarpanchRecords');
+  const existingRecords = await dbSdk.getDocs(recordsCollection);
+  if (existingRecords.empty) {
+    const seedBatch = dbSdk.writeBatch(db);
+    INITIAL_SARPANCH_RECORDS.forEach((initialRecord) => {
+      seedBatch.set(dbSdk.doc(db, 'sarpanchRecords', initialRecord.id), {
+        year: initialRecord.year, name: initialRecord.name, reservationCategory: null, milestones: [],
+        updatedAt: dbSdk.serverTimestamp(), updatedBy: actor
+      });
+    });
+    await seedBatch.commit();
+  }
   const id = String(record.year);
   const ref = dbSdk.doc(db, 'sarpanchRecords', id);
   const oldSnapshot = await dbSdk.getDoc(ref);
@@ -188,7 +200,7 @@ export async function saveNavigationItem(item: NavigationItem, actor: string) {
   const before = old.exists() ? old.data() : null;
   const after = { to: item.to, labelEn: item.labelEn.trim(), labelTe: item.labelTe.trim(), icon: item.icon, enabled: item.enabled, order: item.order, updatedAt: dbSdk.serverTimestamp() };
   await dbSdk.setDoc(ref, after);
-  await writeAudit(db, dbSdk, actor, before ? 'update' : 'create', 'navigationItem', item.id, before, after);
+  await writeAudit(db, dbSdk, actor, before ? 'update' : 'create', 'navigationItem', item.id, before, { ...after, updatedAt: new Date().toISOString() });
 }
 
 export async function removeNavigationItem(id: string, actor: string) {
