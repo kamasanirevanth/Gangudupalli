@@ -1,13 +1,14 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Building2, IndianRupee, Landmark, Moon, Sun, Users } from 'lucide-react';
+import { Building2, IndianRupee, Landmark, Moon, ScrollText, Sun, Users } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 const NAV_ITEMS = [
   { to: '/', icon: IndianRupee, labelTe: 'నిధులు', labelEn: 'Funds' },
   { to: '/staff', icon: Building2, labelTe: 'సచివాలయం', labelEn: 'GP Staff' },
   { to: '/representatives', icon: Users, labelTe: 'ప్రతినిధులు', labelEn: 'Leaders' },
-  { to: '/heritage', icon: Landmark, labelTe: 'మా గ్రామం', labelEn: 'Heritage' }
+  { to: '/heritage', icon: Landmark, labelTe: 'మా గ్రామం', labelEn: 'Heritage' },
+  { to: '/sarpanches', icon: ScrollText, labelTe: 'మాజీ సర్పంచులు', labelEn: 'Sarpanches' }
 ];
 
 export const HeritageNavbar: React.FC = () => {
@@ -110,7 +111,7 @@ export const HeritageNavbar: React.FC = () => {
         className="fixed right-0 bottom-0 left-0 z-40 border-t border-amber-200/80 bg-[#FDFBF7]/95 backdrop-blur-md md:hidden dark:border-stone-800 dark:bg-[#131714]/95"
         style={{ paddingBottom: 'var(--safe-bottom)' }}
       >
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {NAV_ITEMS.map(({ to, icon: Icon, labelTe, labelEn }) => (
             <NavLink
               key={to}
