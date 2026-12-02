@@ -32,7 +32,7 @@ function amountValue(value: string | number | null | undefined): number {
 
 function csvCell(value: unknown): string {
   let text = String(value ?? '');
-  if (/^[\\u0000-\\u0020]*[=+\\-@]/.test(text)) text = `'${text}`;
+  if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
 
