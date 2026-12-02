@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Flower2, Landmark, Leaf, Search, Sprout } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { INITIAL_SARPANCH_RECORDS } from '../data/sarpanchRecords';
+import { INITIAL_SARPANCH_RECORDS, type SarpanchRecord } from '../data/sarpanchRecords';
+import { fetchPublicVisitorStats, fetchSarpanchRecords, recordVisitorOncePerDay } from '../services/gpData';
 
 const YEARS = ['All Terms', '1995', '2001', '2006', '2013', '2021', '2026'];
 
@@ -9,13 +10,22 @@ const SarpanchRoll: React.FC = () => {
   const { language } = useApp();
   const [activeYear, setActiveYear] = useState('All Terms');
   const [query, setQuery] = useState('');
+  const [remoteRecords, setRemoteRecords] = useState<SarpanchRecord[] | null>(null);
+  const [visitCount, setVisitCount] = useState<number | null>(null);
   const telugu = language === 'te';
 
-  const records = useMemo(() => INITIAL_SARPANCH_RECORDS.filter((record) => {
+  useEffect(() => {
+    let active = true;
+    void fetchSarpanchRecords().then((items) => { if (active && items) setRemoteRecords(items); });
+    void recordVisitorOncePerDay().then(() => fetchPublicVisitorStats()).then((count) => { if (active) setVisitCount(count); });
+    return () => { active = false; };
+  }, []);
+
+  const records = useMemo(() => (remoteRecords ?? INITIAL_SARPANCH_RECORDS).filter((record) => {
     const matchesYear = activeYear === 'All Terms' || String(record.year) === activeYear;
     const matchesQuery = `${record.name} ${record.year}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
     return matchesYear && matchesQuery;
-  }), [activeYear, query]);
+  }), [remoteRecords, activeYear, query]);
 
   return (
     <div className="min-h-[calc(100dvh-80px)] bg-[#FAF7F2] text-[#2B2B2B]">
@@ -121,7 +131,7 @@ const SarpanchRoll: React.FC = () => {
       <footer className="border-t-4 border-double border-[#C28B35] bg-[#2f352b] px-4 py-7 text-center text-sm text-[#f6eee0]">
         <p className="font-heritage font-semibold">{telugu ? 'గంగుడుపల్లి గ్రామ పంచాయతీ' : 'Gangudupalli Gram Panchayat'}</p>
         <p lang="te" className="mt-1 font-sreekrishnadevaraya text-xs text-[#d8c9ac]">చంద్రగిరి మండలం · తిరుపతి జిల్లా · ఆంధ్రప్రదేశ్</p>
-        <p className="mt-3 text-xs text-[#d8c9ac]">© {new Date().getFullYear()} Gangudupalli Gram Panchayat</p>
+        <p className="mt-3 text-xs text-[#d8c9ac]">{visitCount === null ? '' : (telugu ? 'సందర్శనలు: ' : 'Visits: ') + visitCount.toLocaleString('en-IN') + ' · '}© {new Date().getFullYear()} Gangudupalli Gram Panchayat</p>
       </footer>
     </div>
   );

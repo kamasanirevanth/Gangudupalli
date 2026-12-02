@@ -4,6 +4,7 @@ import { HeritageNavbar } from './components/HeritageNavbar';
 import { TeluguPingLoader } from './components/TeluguPingLoader';
 import { AppProvider, useApp } from './context/AppContext';
 const SarpanchRoll = lazy(() => import('./pages/SarpanchRoll'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
 
 const FundsDashboard = lazy(() =>
@@ -50,6 +51,7 @@ const AppShell: React.FC = () => {
             <Route path="/representatives" element={<Representatives />} />
             <Route path="/heritage" element={<VillageHeritage />} />
             <Route path="/sarpanches" element={<SarpanchRoll />} />
+            <Route path="/admin" element={<AdminDashboard />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
