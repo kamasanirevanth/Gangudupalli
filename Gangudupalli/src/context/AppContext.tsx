@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Language, ThemeMode } from '../types/panchayat';
 
 interface AppContextValue {
@@ -12,29 +12,55 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function readPreference<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  try {
+    const stored = window.localStorage.getItem(key);
+    return stored && allowed.includes(stored as T) ? (stored as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writePreference(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Storage may be disabled or unavailable; in-memory preferences still work.
+  }
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(
-    () => (localStorage.getItem('gp_lang') as Language) || 'te'
+    () => readPreference('gp_lang', ['te', 'en'] as const, 'te')
   );
   const [theme, setTheme] = useState<ThemeMode>(
-    () => (localStorage.getItem('gp_theme') as ThemeMode) || 'light'
+    () => readPreference('gp_theme', ['light', 'dark'] as const, 'light')
   );
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    localStorage.setItem('gp_lang', language);
+    writePreference('gp_lang', language);
     document.documentElement.lang = language;
   }, [language]);
 
   useEffect(() => {
-    localStorage.setItem('gp_theme', theme);
+    writePreference('gp_theme', theme);
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
   const showToast = (message: string) => {
     setToast(message);
-    window.setTimeout(() => setToast(null), 2600);
+    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimer.current = null;
+    }, 2600);
   };
+
+  useEffect(() => () => {
+    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+  }, []);
 
   return (
     <AppContext.Provider

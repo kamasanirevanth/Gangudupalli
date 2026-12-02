@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+build/
+coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+.firebase/
+.firebase-debug.log
+firebase-debug.log
+
+# Editor and operating-system files
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*

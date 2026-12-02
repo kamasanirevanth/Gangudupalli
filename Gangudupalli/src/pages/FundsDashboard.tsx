@@ -6,6 +6,36 @@ import { useApp } from '../context/AppContext';
 import { VoucherRecord } from '../types/panchayat';
 
 const FINANCIAL_YEARS = ['2025-2026', '2024-2025', '2023-2024'];
+function readCachedVouchers(key: string): VoucherRecord[] | null {
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as VoucherRecord[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedVouchers(key: string, records: VoucherRecord[]) {
+  try {
+    window.sessionStorage.setItem(key, JSON.stringify(records));
+  } catch {
+    // Storage can be disabled or full; continue with the fetched records.
+  }
+}
+
+function amountValue(value: string | number | null | undefined): number {
+  const amount = Number.parseFloat(String(value ?? '0').replace(/,/g, '').trim());
+  return Number.isFinite(amount) ? amount : 0;
+}
+
+function csvCell(value: unknown): string {
+  let text = String(value ?? '');
+  if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
 const HERITAGE_CHART_COLORS = [
   '#D97706', '#15803D', '#B91C1C', '#0284C7', '#7C3AED',
   '#EA580C', '#0D9488', '#CA8A04', '#4F46E5', '#BE185D'
@@ -26,9 +56,9 @@ export const FundsDashboard: React.FC = () => {
       FINANCIAL_YEARS.map(async (year) => {
         const cacheKey = `gp_funds_${year}`;
         if (!bypassCache) {
-          const cached = sessionStorage.getItem(cacheKey);
+          const cached = readCachedVouchers(cacheKey);
           if (cached) {
-            loaded[year] = JSON.parse(cached);
+            loaded[year] = cached;
             return;
           }
         }
@@ -36,8 +66,8 @@ export const FundsDashboard: React.FC = () => {
           const res = await fetch(`/data/funds_${year.replace('-', '_')}.json`);
           if (res.ok) {
             const json: VoucherRecord[] = await res.json();
-            loaded[year] = json;
-            sessionStorage.setItem(cacheKey, JSON.stringify(json));
+            loaded[year] = Array.isArray(json) ? json : [];
+            writeCachedVouchers(cacheKey, loaded[year]);
           } else {
             loaded[year] = [];
           }
@@ -70,17 +100,23 @@ export const FundsDashboard: React.FC = () => {
   }, [activeYearModal, fundsByYear, vendorFilter, searchTerm]);
 
   const exportCsv = (year: string, rows: VoucherRecord[]) => {
-    const header = 'Voucher No,Date,Vendor,Amount,Status\n';
+    const header = ['Voucher No', 'Date', 'Vendor', 'Amount', 'Status'].map(csvCell).join(',') + '\r\n';
     const body = rows
-      .map((r) => `"${r.voucherno}","${r.voucherdate}","${r.vendor}",${r.amount},"${r.status}"`)
-      .join('\n');
+      .map((r) => [
+        csvCell(r.voucherno),
+        csvCell(r.voucherdate),
+        csvCell(r.vendor),
+        String(amountValue(r.amount)),
+        csvCell(r.status)
+      ].join(','))
+      .join('\r\n');
     const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `gangudupalli_funds_${year}.csv`;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(language === 'te' ? 'CSV డౌన్‌లోడ్ పూర్తయింది' : 'CSV exported');
   };
 
@@ -128,10 +164,10 @@ export const FundsDashboard: React.FC = () => {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {FINANCIAL_YEARS.map((year) => {
             const records = fundsByYear[year] || [];
-            const total = records.reduce((s, r) => s + parseFloat(r.amount || '0'), 0);
+            const total = records.reduce((s, r) => s + amountValue(r.amount), 0);
 
             const vendorTotals = records.reduce<Record<string, number>>((acc, r) => {
-              acc[r.vendor] = (acc[r.vendor] || 0) + parseFloat(r.amount || '0');
+              acc[r.vendor] = (acc[r.vendor] || 0) + amountValue(r.amount);
               return acc;
             }, {});
 
@@ -281,7 +317,7 @@ export const FundsDashboard: React.FC = () => {
                       <td className="p-3 whitespace-nowrap">{v.voucherdate}</td>
                       <td className="p-3 font-medium">{v.vendor.split('~')[0]}</td>
                       <td className="p-3 text-right font-bold tabular-nums">
-                        ₹{parseFloat(v.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        ₹{amountValue(v.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="p-3">
                         <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
