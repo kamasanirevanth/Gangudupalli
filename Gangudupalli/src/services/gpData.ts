@@ -205,6 +205,18 @@ export async function saveNavigationItem(item: NavigationItem, actor: string) {
 
 export async function removeNavigationItem(id: string, actor: string) {
   const { db, dbSdk } = await loadFirebase();
+  const collectionRef = dbSdk.collection(db, 'siteNavigation');
+  const navSnapshot = await dbSdk.getDocs(collectionRef);
+  if (navSnapshot.empty) {
+    const defaultsBatch = dbSdk.writeBatch(db);
+    DEFAULT_NAV_ITEMS.forEach((defaultItem) => {
+      defaultsBatch.set(dbSdk.doc(db, 'siteNavigation', defaultItem.id), {
+        to: defaultItem.to, labelEn: defaultItem.labelEn, labelTe: defaultItem.labelTe,
+        icon: defaultItem.icon, enabled: defaultItem.enabled, order: defaultItem.order
+      });
+    });
+    await defaultsBatch.commit();
+  }
   const ref = dbSdk.doc(db, 'siteNavigation', id);
   const old = await dbSdk.getDoc(ref);
   const before = old.exists() ? old.data() : null;
