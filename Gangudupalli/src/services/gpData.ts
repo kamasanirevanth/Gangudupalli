@@ -53,6 +53,9 @@ export async function recordVisitorOncePerDay(): Promise<void> {
   const storageKey = 'gp_visitor_last_counted_day';
   try {
     if (window.localStorage.getItem(storageKey) === today) return;
+    // Mark synchronously before awaiting Firebase so React StrictMode and parallel
+    // route effects cannot submit duplicate increments for the same browser/day.
+    window.localStorage.setItem(storageKey, today);
     const { db, dbSdk } = await loadFirebase();
     const statsRef = dbSdk.doc(db, 'publicStats', 'visitors');
     await dbSdk.runTransaction(db, async (transaction: any) => {
@@ -64,8 +67,8 @@ export async function recordVisitorOncePerDay(): Promise<void> {
         transaction.set(statsRef, { totalVisits: 1, lastVisit: dbSdk.serverTimestamp() });
       }
     });
-    window.localStorage.setItem(storageKey, today);
   } catch {
+    try { if (window.localStorage.getItem(storageKey) === today) window.localStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ }
     // Best-effort analytics must never block the public page.
   }
 }
