@@ -31,7 +31,8 @@ html {
 
 body { min-width: 320px; }
 
-.font-heritage { font-family: 'Mallanna', 'Noto Sans Telugu', serif; }
+.font-heritage { font-family: 'NTR', 'Noto Sans Telugu', sans-serif; }
+.font-sreekrishnadevaraya { font-family: 'Sree Krushnadevaraya', 'NTR', 'Noto Serif Telugu', serif; }
 
 .tabular-nums { font-variant-numeric: tabular-nums; }
 
