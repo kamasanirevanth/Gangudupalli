@@ -3,7 +3,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { HeritageNavbar } from './components/HeritageNavbar';
 import { TeluguPingLoader } from './components/TeluguPingLoader';
 import { AppProvider, useApp } from './context/AppContext';
-import SarpanchHonour from './pages/SarpanchHonour';
+const SarpanchRoll = lazy(() => import('./pages/SarpanchRoll'));
 
 
 const FundsDashboard = lazy(() =>
@@ -49,6 +49,7 @@ const AppShell: React.FC = () => {
             <Route path="/staff" element={<SecretariatStaff />} />
             <Route path="/representatives" element={<Representatives />} />
             <Route path="/heritage" element={<VillageHeritage />} />
+            <Route path="/sarpanches" element={<SarpanchRoll />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
