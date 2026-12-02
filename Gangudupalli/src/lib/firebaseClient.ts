@@ -10,7 +10,7 @@ type FirebaseModules = {
 
 let modulesPromise: Promise<FirebaseModules> | null = null;
 
-const env = import.meta.env as Record<string, string | undefined>;
+const env = (import.meta as any).env as Record<string, string | undefined>;
 export const ADMIN_EMAIL = 'kamasanirevanth@gmail.com';
 
 export const isFirebaseConfigured = () =>

@@ -52,7 +52,7 @@ export const HeritageNavbar: React.FC = () => {
         </div>
       </header>
       <nav aria-label="Mobile Navigation" className="fixed right-0 bottom-0 left-0 z-40 border-t border-amber-200/80 bg-[#FDFBF7]/95 backdrop-blur-md md:hidden dark:border-stone-800 dark:bg-[#131714]/95" style={{ paddingBottom: 'var(--safe-bottom)' }}>
-        <div className={'grid grid-cols-' + Math.min(Math.max(visibleItems.length, 1), 5)}>
+        <div className="grid grid-cols-5">
           {visibleItems.slice(0, 5).map((item) => {
             const Icon = ICONS[item.icon] ?? Landmark;
             return <NavLink key={item.id} to={item.to} end={item.to === '/'} className={({ isActive }) =>

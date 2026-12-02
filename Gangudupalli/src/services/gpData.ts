@@ -171,6 +171,18 @@ export async function seedInitialSarpanchRecords(actor: string) {
 export async function saveNavigationItem(item: NavigationItem, actor: string) {
   const { db, dbSdk } = await loadFirebase();
   if (!item.to.startsWith('/') || item.to.startsWith('//')) throw new Error('Navigation paths must be internal site paths.');
+  const navCollection = dbSdk.collection(db, 'siteNavigation');
+  const navSnapshot = await dbSdk.getDocs(navCollection);
+  if (navSnapshot.empty) {
+    const defaultsBatch = dbSdk.writeBatch(db);
+    DEFAULT_NAV_ITEMS.forEach((defaultItem) => {
+      defaultsBatch.set(dbSdk.doc(db, 'siteNavigation', defaultItem.id), {
+        to: defaultItem.to, labelEn: defaultItem.labelEn, labelTe: defaultItem.labelTe,
+        icon: defaultItem.icon, enabled: defaultItem.enabled, order: defaultItem.order
+      });
+    });
+    await defaultsBatch.commit();
+  }
   const ref = dbSdk.doc(db, 'siteNavigation', item.id);
   const old = await dbSdk.getDoc(ref);
   const before = old.exists() ? old.data() : null;
