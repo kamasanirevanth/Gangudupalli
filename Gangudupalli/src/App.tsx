@@ -4,6 +4,8 @@ import { HeritageNavbar } from './components/HeritageNavbar';
 import { TeluguPingLoader } from './components/TeluguPingLoader';
 import { AppProvider, useApp } from './context/AppContext';
 import { recordVisitorOncePerDay } from './services/gpData';
+import { WhatsNewDisplay } from './components/WhatsNewDisplay';
+import { SiteDisclaimerFooter } from './components/SiteDisclaimerFooter';
 const SarpanchRoll = lazy(() => import('./pages/SarpanchRoll'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
@@ -45,6 +47,7 @@ const AppShell: React.FC = () => {
   return (
     <div className="bg-muggu-pattern min-h-[100dvh] pb-safe-nav md:pb-8">
       <HeritageNavbar />
+      <WhatsNewDisplay />
       <main>
         <Suspense fallback={<TeluguPingLoader isLoading={true} language={language} />}>
           <Routes>
@@ -58,6 +61,7 @@ const AppShell: React.FC = () => {
           </Routes>
         </Suspense>
       </main>
+      <SiteDisclaimerFooter />
     </div>
   );
 };
