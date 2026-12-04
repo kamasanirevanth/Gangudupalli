@@ -17,6 +17,11 @@ service cloud.firestore {
       allow create, update, delete: if isSiteAdmin();
     }
 
+    match /whatsNew/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isSiteAdmin();
+    }
+
     match /auditLogs/{logId} {
       allow read, create: if isSiteAdmin();
       allow update, delete: if false;

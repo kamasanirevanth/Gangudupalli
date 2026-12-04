@@ -19,6 +19,9 @@ export const DEFAULT_NAV_ITEMS: NavigationItem[] = [
   { id: 'sarpanches', to: '/sarpanches', labelTe: 'మాజీ సర్పంచులు', labelEn: 'Sarpanches', icon: 'ScrollText', enabled: true, order: 4 }
 ];
 
+export type WhatsNewDisplayType = 'ticker' | 'dialog';
+export interface WhatsNewItem { id: string; titleEn: string; titleTe: string; messageEn: string; messageTe: string; displayType: WhatsNewDisplayType; enabled: boolean; updatedAt?: Date | null; }
+
 export interface VisitorStats {
   totalVisits: number;
   lastVisit: Date | null;
@@ -105,17 +108,20 @@ export async function fetchNavigationItems(): Promise<NavigationItem[]> {
 
 export async function loadAdminData() {
   const { db, dbSdk } = await loadFirebase();
-  const [recordSnapshot, navSnapshot, statsSnapshot, auditSnapshot] = await Promise.all([
+  const [recordSnapshot, navSnapshot, statsSnapshot, auditSnapshot, whatsNewSnapshot] = await Promise.all([
     dbSdk.getDocs(dbSdk.collection(db, 'sarpanchRecords')),
     dbSdk.getDocs(dbSdk.collection(db, 'siteNavigation')),
     dbSdk.getDoc(dbSdk.doc(db, 'publicStats', 'visitors')),
-    dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, 'auditLogs'), dbSdk.orderBy('createdAt', 'desc'), dbSdk.limit(12)))
+    dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, 'auditLogs'), dbSdk.orderBy('createdAt', 'desc'), dbSdk.limit(12))),
+    dbSdk.getDocs(dbSdk.collection(db, 'whatsNew'))
   ]);
   const records = recordSnapshot.docs.map((entry: any) => mapRecord(entry.id, entry.data()))
     .sort((a: SarpanchRecord, b: SarpanchRecord) => a.year - b.year);
   const navigation = navSnapshot.empty ? DEFAULT_NAV_ITEMS : navSnapshot.docs.map((entry: any) => ({ ...entry.data(), id: entry.id } as NavigationItem))
     .sort((a: NavigationItem, b: NavigationItem) => a.order - b.order);
   const statsData = statsSnapshot.exists() ? statsSnapshot.data() : {};
+  const whatsNew = whatsNewSnapshot.docs.map((entry: any) => ({ id: entry.id, ...entry.data(), updatedAt: entry.data().updatedAt?.toDate?.() ?? null } as WhatsNewItem))
+    .sort((a: WhatsNewItem, b: WhatsNewItem) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0));
   const audits = auditSnapshot.docs.map((entry: any) => {
     const data = entry.data();
     return { id: entry.id, ...data, createdAt: data.createdAt?.toDate?.() ?? null };
@@ -123,6 +129,7 @@ export async function loadAdminData() {
   return {
     records,
     navigation,
+    whatsNew,
     stats: { totalVisits: Number(statsData.totalVisits) || 0, lastVisit: statsData.lastVisit?.toDate?.() ?? null } as VisitorStats,
     audits
   };
@@ -225,4 +232,34 @@ export async function removeNavigationItem(id: string, actor: string) {
   const before = old.exists() ? old.data() : null;
   await dbSdk.deleteDoc(ref);
   await writeAudit(db, dbSdk, actor, 'delete', 'navigationItem', id, before, null);
+}
+
+
+export async function fetchWhatsNewItems(): Promise<WhatsNewItem[]> {
+  try {
+    const { db, dbSdk } = await loadFirebase();
+    const snapshot = await dbSdk.getDocs(dbSdk.collection(db, 'whatsNew'));
+    return snapshot.docs.map((entry: any) => ({ id: entry.id, ...entry.data(), updatedAt: entry.data().updatedAt?.toDate?.() ?? null } as WhatsNewItem))
+      .filter((item: WhatsNewItem) => item.enabled && ['ticker', 'dialog'].includes(item.displayType))
+      .sort((a: WhatsNewItem, b: WhatsNewItem) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0));
+  } catch { return []; }
+}
+
+export async function saveWhatsNewItem(item: Omit<WhatsNewItem, 'updatedAt'>, actor: string) {
+  const { db, dbSdk } = await loadFirebase();
+  const ref = dbSdk.doc(db, 'whatsNew', item.id);
+  const old = await dbSdk.getDoc(ref);
+  const before = old.exists() ? old.data() : null;
+  const after = { titleEn: item.titleEn.trim(), titleTe: item.titleTe.trim(), messageEn: item.messageEn.trim(), messageTe: item.messageTe.trim(), displayType: item.displayType, enabled: item.enabled, updatedAt: dbSdk.serverTimestamp(), updatedBy: actor };
+  await dbSdk.setDoc(ref, after);
+  await writeAudit(db, dbSdk, actor, before ? 'update' : 'create', 'whatsNew', item.id, before, { ...after, updatedAt: new Date().toISOString() });
+}
+
+export async function removeWhatsNewItem(id: string, actor: string) {
+  const { db, dbSdk } = await loadFirebase();
+  const ref = dbSdk.doc(db, 'whatsNew', id);
+  const old = await dbSdk.getDoc(ref);
+  const before = old.exists() ? old.data() : null;
+  await dbSdk.deleteDoc(ref);
+  await writeAudit(db, dbSdk, actor, 'delete', 'whatsNew', id, before, null);
 }

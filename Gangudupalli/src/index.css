@@ -72,3 +72,9 @@ body { min-width: 320px; }
 }
 
 .pb-safe-nav { padding-bottom: calc(4.75rem + var(--safe-bottom)); }
+
+
+@keyframes gp-news-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.gp-news-track { animation: gp-news-scroll 34s linear infinite; }
+.gp-news-track:hover, .gp-news-track:focus-within { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .gp-news-track { animation: none; transform: none; } }
