@@ -108,7 +108,7 @@ export async function fetchNavigationItems(): Promise<NavigationItem[]> {
 
 export async function loadAdminData() {
   const { db, dbSdk } = await loadFirebase();
-  const [recordSnapshot, navSnapshot, statsSnapshot, auditSnapshot] = await Promise.all([
+  const [recordSnapshot, navSnapshot, statsSnapshot, auditSnapshot, whatsNewSnapshot] = await Promise.all([
     dbSdk.getDocs(dbSdk.collection(db, 'sarpanchRecords')),
     dbSdk.getDocs(dbSdk.collection(db, 'siteNavigation')),
     dbSdk.getDoc(dbSdk.doc(db, 'publicStats', 'visitors')),
@@ -238,9 +238,9 @@ export async function fetchWhatsNewItems(): Promise<WhatsNewItem[]> {
   try {
     const { db, dbSdk } = await loadFirebase();
     const snapshot = await dbSdk.getDocs(dbSdk.collection(db, 'whatsNew'));
-    return snapshot.docs.map((entry: any) => ({ id: entry.id, ...entry.data() } as WhatsNewItem))
+    return snapshot.docs.map((entry: any) => ({ id: entry.id, ...entry.data(), updatedAt: entry.data().updatedAt?.toDate?.() ?? null } as WhatsNewItem))
       .filter((item: WhatsNewItem) => item.enabled && ['ticker', 'dialog'].includes(item.displayType))
-      .sort((a: WhatsNewItem, b: WhatsNewItem) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')));
+      .sort((a: WhatsNewItem, b: WhatsNewItem) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0));
   } catch { return []; }
 }
 
