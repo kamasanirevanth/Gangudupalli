@@ -112,7 +112,8 @@ export async function loadAdminData() {
     dbSdk.getDocs(dbSdk.collection(db, 'sarpanchRecords')),
     dbSdk.getDocs(dbSdk.collection(db, 'siteNavigation')),
     dbSdk.getDoc(dbSdk.doc(db, 'publicStats', 'visitors')),
-    dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, 'auditLogs'), dbSdk.orderBy('createdAt', 'desc'), dbSdk.limit(12)))
+    dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, 'auditLogs'), dbSdk.orderBy('createdAt', 'desc'), dbSdk.limit(12))),
+    dbSdk.getDocs(dbSdk.collection(db, 'whatsNew'))
   ]);
   const records = recordSnapshot.docs.map((entry: any) => mapRecord(entry.id, entry.data()))
     .sort((a: SarpanchRecord, b: SarpanchRecord) => a.year - b.year);
