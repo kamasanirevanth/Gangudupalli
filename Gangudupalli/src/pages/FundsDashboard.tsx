@@ -80,7 +80,7 @@ function formatCurrency(value: number): string {
 
 function csvCell(value: unknown): string {
   let text = String(value ?? '');
-  if (/^[\\u0000-\\u0020]*[=+\\-@]/.test(text)) text = `'${text}`;
+  if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
 
@@ -170,7 +170,7 @@ export const FundsDashboard: React.FC = () => {
   }, [activeYearModal, fundsByYear, vendorFilter, searchTerm]);
 
   const exportCsv = (year: FinancialYear, rows: VoucherRecord[]) => {
-    const header = ['Voucher No', 'Date', 'Vendor', 'Amount', 'Status'].map(csvCell).join(',') + '\\r\\n';
+    const header = ['Voucher No', 'Date', 'Vendor', 'Amount', 'Status'].map(csvCell).join(',') + '\r\n';
     const body = rows
       .map((record) => [
         csvCell(record.voucherno),
@@ -179,7 +179,7 @@ export const FundsDashboard: React.FC = () => {
         String(amountValue(record.amount)),
         csvCell(record.status)
       ].join(','))
-      .join('\\r\\n');
+      .join('\r\n');
     const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
