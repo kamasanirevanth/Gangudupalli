@@ -324,7 +324,7 @@ export const FundsDashboard: React.FC = () => {
                   <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
                     <div className="text-left sm:text-right">
                       <p className="text-sm font-bold text-stone-900 dark:text-white">
-                        {formatCurrency(termTotal)}
+                        {availableCount > 0 ? formatCurrency(termTotal) : '—'}
                       </p>
                       <p className="text-xs text-stone-500 dark:text-stone-400">
                         {termVoucherCount.toLocaleString('en-IN')} {isTelugu ? 'వోచర్లు' : 'voucher lines'} · {availableCount}/5 {isTelugu ? 'FY డేటా' : 'FY files'}
